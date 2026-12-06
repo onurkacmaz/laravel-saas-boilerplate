@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+- `POST /api/v1/auth/passkeys/assertion-options` has its own limit (`passkey-options`, 30 a minute per address) instead of `auth`. A login page asks for options on every visit to offer passkeys in autofill, so a few visits locked passkey sign-in, and visits from a shared address spent everyone's password sign-in attempts.
+
 ### Added
 - Sign in with Google and GitHub. The OAuth callback lands on the frontend, which forwards the code: `POST /api/v1/auth/oauth/{provider}/redirect` and `/callback`, with single-use state, PKCE and an allow-list of redirect URIs (`SOCIAL_REDIRECT_URIS`). A new address creates an account without a password; an address an account already uses is linked after the person proves the account (`POST /api/v1/auth/oauth/link`), except an account that never verified its address, which goes to the provider's verified owner with every sign-in method set up on it removed. `GET /api/v1/auth/providers` lists the enabled providers.
 - Passkeys (WebAuthn, `web-auth/webauthn-lib`): sign in with `POST /api/v1/auth/passkeys/assertion-options` and `/login`, which skips the 2FA code; add, rename and remove them under `/api/v1/auth/passkeys`. `WEBAUTHN_RP_ID` and `WEBAUTHN_ORIGINS` bind them to the frontend's domain.
