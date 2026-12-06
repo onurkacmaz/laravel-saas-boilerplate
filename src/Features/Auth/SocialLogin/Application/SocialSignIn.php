@@ -9,6 +9,8 @@ use Features\Auth\Login\Events\LoginSucceeded;
 use Features\Auth\Register\Events\UserRegisterSucceeded;
 use Features\Auth\Shared\Infrastructure\Eloquent\Models\SocialIdentity;
 use Features\Auth\Shared\Notifications\SignInMethodAddedNotification;
+use Features\Auth\Shared\Support\IdentityProof;
+use Features\Auth\Shared\Support\RevokeSignInMethods;
 use Features\Auth\SocialLogin\Infrastructure\ProviderUser;
 use Features\Auth\SocialLogin\Infrastructure\SocialProviders;
 use Illuminate\Support\Facades\DB;
@@ -22,12 +24,16 @@ use Illuminate\Validation\ValidationException;
  * - an identity already linked signs in its user (matched on the provider's
  *   user id, never on the e-mail);
  * - an unknown address creates an account without a password;
+ * - an address an account already uses is linked after a proof, or handed
+ *   over when that account never proved it (see existingAccount());
  * - `connect` links the identity to the signed-in user who started the flow.
  */
 class SocialSignIn
 {
     public function __construct(
         private readonly AuditLogger $audit,
+        private readonly IdentityProof $proofs,
+        private readonly RevokeSignInMethods $revoke,
     ) {}
 
     /**
@@ -65,18 +71,72 @@ class SocialSignIn
     /**
      * An account already uses the provider's address.
      *
+     * - Its address was proven at least once (`email_first_verified_at`): the
+     *   person must prove the account is theirs before the identity is linked
+     *   (a mistyped new address must never hand over an account).
+     * - It was never proven: the provider's verified owner of the address gets
+     *   it, and whatever anyone set up on it before is removed.
+     *
      * @throws ValidationException
      */
     protected function existingAccount(User $user, ProviderUser $account): SocialSignInResult
     {
-        throw ValidationException::withMessages([
-            'email' => [__('An account with this e-mail address already exists.')],
-        ]);
+        if ($user->trashed()) {
+            throw ValidationException::withMessages([
+                'email' => [__('This e-mail address belongs to a deleted account.')],
+            ]);
+        }
+
+        if ($user->email_first_verified_at === null) {
+            $this->revoke->forTakeover($user, $account->provider);
+            $user->refresh()->markEmailAsVerified();
+            $this->link($user, $account);
+
+            return $this->signIn($user, $account->provider);
+        }
+
+        $methods = array_values(array_diff($this->proofs->methods($user), [IdentityProof::TOTP]));
+
+        return SocialSignInResult::linkRequired($user, LinkTicket::issue($user, $account), $methods);
     }
 
-    public function signIn(User $user, string $provider, bool $newUser = false): SocialSignInResult
+    /**
+     * Link after the person proved the account is theirs. A passkey proof is a
+     * complete sign-in on its own; any other proof still goes through 2FA.
+     *
+     * @throws ValidationException
+     */
+    public function linkConfirmed(User $user, ProviderUser $account, bool $byPasskey): SocialSignInResult
     {
-        if ($user->hasTwoFactorEnabled()) {
+        $identity = $this->identity($account);
+
+        if ($identity !== null && $identity->user_id !== $user->id) {
+            throw ValidationException::withMessages([
+                'provider' => [__('This :provider account is already linked to another user.', ['provider' => SocialProviders::label($account->provider)])],
+            ]);
+        }
+
+        if ($identity === null && $user->socialIdentities()->where('provider', $account->provider)->exists()) {
+            throw ValidationException::withMessages([
+                'provider' => [__('Your account is already connected to :provider. Disconnect it first.', ['provider' => SocialProviders::label($account->provider)])],
+            ]);
+        }
+
+        if ($identity === null) {
+            $this->link($user, $account);
+        }
+
+        // The provider vouched for this address, and the person proved the account.
+        if (! $user->hasVerifiedEmail()) {
+            $user->markEmailAsVerified();
+        }
+
+        return $this->signIn($user, $account->provider, skipTwoFactor: $byPasskey);
+    }
+
+    public function signIn(User $user, string $provider, bool $newUser = false, bool $skipTwoFactor = false): SocialSignInResult
+    {
+        if (! $skipTwoFactor && $user->hasTwoFactorEnabled()) {
             return SocialSignInResult::twoFactorRequired($user, $user->createJwtToken());
         }
 

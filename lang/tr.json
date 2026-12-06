@@ -253,5 +253,7 @@
     ":provider did not accept the sign-in. Please try again.": ":provider girişi kabul etmedi. Lütfen tekrar deneyin.",
     "An account with this e-mail address already exists. Confirm it is yours to link it.": "Bu e-posta adresiyle bir hesap zaten var. Bağlamak için hesabın size ait olduğunu onaylayın.",
     "The account was connected.": "Hesap bağlandı.",
-    "Your email address is not verified.": "E-posta adresiniz doğrulanmamış."
+    "Your email address is not verified.": "E-posta adresiniz doğrulanmamış.",
+    "This e-mail address belongs to a deleted account.": "Bu e-posta adresi silinmiş bir hesaba ait.",
+    "This link request has expired. Please sign in again.": "Bu bağlama isteğinin süresi doldu. Lütfen tekrar giriş yapın."
 }
