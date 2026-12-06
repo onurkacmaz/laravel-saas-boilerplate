@@ -42,6 +42,18 @@ class SocialProviders
         return $this->provider($provider)->userFromCode($code, $redirectUri, $codeVerifier);
     }
 
+    /**
+     * The provider's name as people know it.
+     */
+    public static function label(string $provider): string
+    {
+        return match ($provider) {
+            'github' => 'GitHub',
+            'google' => 'Google',
+            default => ucfirst($provider),
+        };
+    }
+
     public function isAllowedRedirectUri(string $redirectUri): bool
     {
         return in_array($redirectUri, (array) config('social.redirect_uris', []), true);

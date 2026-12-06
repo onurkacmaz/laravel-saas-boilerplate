@@ -24,6 +24,7 @@ use Features\Auth\Login\Providers\LoginServiceProvider;
 use Features\Auth\Logout\Providers\LogoutServiceProvider;
 use Features\Auth\PasswordReset\Providers\PasswordResetServiceProvider;
 use Features\Auth\Register\Providers\RegisterServiceProvider;
+use Features\Auth\SocialLogin\Providers\SocialLoginServiceProvider;
 use Features\Auth\TwoFactorAuth\Providers\TwoFactorAuthServiceProvider;
 use Features\Auth\UpdateProfile\Providers\UpdateProfileServiceProvider;
 use Features\Compliance\GdprCancelDeletion\Providers\GdprCancelDeletionServiceProvider;
@@ -63,6 +64,7 @@ return [
     RegisterServiceProvider::class,
     TwoFactorAuthServiceProvider::class,
     ConfirmIdentityServiceProvider::class,
+    SocialLoginServiceProvider::class,
     GetUserServiceProvider::class,
     LogoutServiceProvider::class,
     PasswordResetServiceProvider::class,

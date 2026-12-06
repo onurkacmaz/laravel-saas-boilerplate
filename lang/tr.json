@@ -240,5 +240,18 @@
     "We sent a code to your e-mail address.": "E-posta adresinize bir kod gönderdik.",
     "We could not confirm that it is you.": "Siz olduğunuzu doğrulayamadık.",
     "Identity confirmed.": "Kimliğiniz onaylandı.",
-    "Confirm your identity to continue.": "Devam etmek için kimliğinizi onaylayın."
+    "Confirm your identity to continue.": "Devam etmek için kimliğinizi onaylayın.",
+    "A new way to sign in was added to your account": "Hesabınıza yeni bir giriş yöntemi eklendi",
+    "You can now sign in with :method.": "Artık :method ile giriş yapabilirsiniz.",
+    "If this was not you, remove it from your security settings and change your password.": "Bunu siz yapmadıysanız güvenlik ayarlarınızdan kaldırın ve şifrenizi değiştirin.",
+    "Your :provider e-mail address is not verified. Verify it there, then try again.": ":provider e-posta adresiniz doğrulanmamış. Önce orada doğrulayın, sonra tekrar deneyin.",
+    "An account with this e-mail address already exists.": "Bu e-posta adresiyle bir hesap zaten var.",
+    "This sign-in has expired. Please start again.": "Bu girişin süresi doldu. Lütfen baştan başlayın.",
+    "This :provider account is already linked to another user.": "Bu :provider hesabı başka bir kullanıcıya bağlı.",
+    "Your account is already connected to :provider. Disconnect it first.": "Hesabınız zaten :provider'a bağlı. Önce bağlantıyı kaldırın.",
+    "This redirect URI is not allowed.": "Bu yönlendirme adresine izin verilmiyor.",
+    ":provider did not accept the sign-in. Please try again.": ":provider girişi kabul etmedi. Lütfen tekrar deneyin.",
+    "An account with this e-mail address already exists. Confirm it is yours to link it.": "Bu e-posta adresiyle bir hesap zaten var. Bağlamak için hesabın size ait olduğunu onaylayın.",
+    "The account was connected.": "Hesap bağlandı.",
+    "Your email address is not verified.": "E-posta adresiniz doğrulanmamış."
 }

@@ -5,10 +5,13 @@ use App\Models\Role;
 use App\Models\User;
 use Features\Acl\Shared\Support\SystemRoles;
 use Features\Auth\Shared\Notifications\EmailCodeNotification;
+use Features\Auth\SocialLogin\Infrastructure\SocialProviders;
 use Features\Auth\TwoFactorAuth\Infrastructure\Support\TwoFactor;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\PersonalAccessToken;
+use Tests\Support\FakeSocialProviders;
 use Tests\TestCase;
 
 /*
@@ -157,4 +160,39 @@ function sentEmailCode(User $user): string
 function confirmIdentity(string $token, string $password = 'Password123!'): void
 {
     test()->withToken($token)->postJson('/api/v1/auth/confirm', ['password' => $password])->assertOk();
+}
+
+function oauthTestCallback(string $provider = 'google'): string
+{
+    return "https://app.test/api/auth/oauth/{$provider}/callback";
+}
+
+/**
+ * Replace Google and GitHub by a fake and allow the test callbacks.
+ */
+function fakeSocialProviders(): FakeSocialProviders
+{
+    config(['social.redirect_uris' => [oauthTestCallback('google'), oauthTestCallback('github')]]);
+    $providers = new FakeSocialProviders;
+    app()->instance(SocialProviders::class, $providers);
+
+    return $providers;
+}
+
+/**
+ * Start an OAuth flow and come back with a code, as the frontend does.
+ */
+function oauthCallback(string $provider = 'google', string $intent = 'login', ?string $token = null): TestResponse
+{
+    $redirectUri = oauthTestCallback($provider);
+    $request = $token ? test()->withToken($token) : test();
+    $state = $request->postJson("/api/v1/auth/oauth/{$provider}/redirect", ['redirect_uri' => $redirectUri, 'intent' => $intent])
+        ->assertOk()
+        ->json('data.state');
+
+    return test()->withHeaders(['Authorization' => ''])->postJson("/api/v1/auth/oauth/{$provider}/callback", [
+        'code' => 'the-code',
+        'state' => $state,
+        'redirect_uri' => $redirectUri,
+    ]);
 }
