@@ -26,6 +26,17 @@ it('backfills email_first_verified_at from email_verified_at', function (): void
         ->and(Carbon::parse($stored)->equalTo($verifiedAt))->toBeTrue();
 });
 
+it('treats existing accounts with a pending address as verified once', function (): void {
+    $migration = require database_path('migrations/2026_12_06_000001_add_sign_in_methods_to_users_table.php');
+    $user = User::factory()->create(['email_verified_at' => null]);
+
+    $migration->down();
+    $migration->up();
+
+    // A false "verified once" only asks for a proof; a false "never verified" hands the account over.
+    expect(DB::table('users')->where('id', $user->id)->value('email_first_verified_at'))->not->toBeNull();
+});
+
 it('sets email_first_verified_at on the first verification only', function (): void {
     $user = User::factory()->unverified()->create();
 

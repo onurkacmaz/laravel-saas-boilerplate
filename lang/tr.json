@@ -261,5 +261,6 @@
     "a passkey (:name)": "bir passkey (:name)",
     "The passkey was added.": "Passkey eklendi.",
     "The passkey was renamed.": "Passkey'in adı değiştirildi.",
-    "This is your last way to sign in. Add another one before removing it.": "Bu, hesabınıza girmenin son yolu. Kaldırmadan önce başka bir yöntem ekleyin."
+    "This is your last way to sign in. Add another one before removing it.": "Bu, hesabınıza girmenin son yolu. Kaldırmadan önce başka bir yöntem ekleyin.",
+    "Your e-mail address is not verified. Confirm with your password or a passkey.": "E-posta adresiniz doğrulanmamış. Şifrenizle ya da bir passkey ile onaylayın."
 }

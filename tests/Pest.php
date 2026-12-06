@@ -196,7 +196,10 @@ function oauthCallback(string $provider = 'google', string $intent = 'login', ?s
         ->assertOk()
         ->json('data.state');
 
-    return test()->withHeaders(['Authorization' => ''])->postJson("/api/v1/auth/oauth/{$provider}/callback", [
+    // A connect finishes for the signed-in user who started it; a sign-in carries no token.
+    app('auth')->forgetGuards();
+
+    return test()->withHeaders(['Authorization' => $token ? "Bearer {$token}" : ''])->postJson("/api/v1/auth/oauth/{$provider}/callback", [
         'code' => 'the-code',
         'state' => $state,
         'redirect_uri' => $redirectUri,

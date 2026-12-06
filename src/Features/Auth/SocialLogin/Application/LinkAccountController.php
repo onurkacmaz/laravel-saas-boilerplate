@@ -2,6 +2,7 @@
 
 namespace Features\Auth\SocialLogin\Application;
 
+use App\Models\User;
 use Dedoc\Scramble\Attributes\Group;
 use Features\Auth\Shared\Support\EmailCode;
 use Features\Auth\Shared\Support\IdentityProof;
@@ -14,6 +15,21 @@ use Symfony\Component\HttpFoundation\Response;
 class LinkAccountController
 {
     public const string EMAIL_CODE_PURPOSE = 'social-link';
+
+    /**
+     * Proofs that do not prove an account while linking. A TOTP code alone is
+     * not enough, and an e-mailed code only proves the account while its
+     * current address is verified: after an e-mail change it would reach
+     * whoever owns the new, unproven address.
+     *
+     * @return list<string>
+     */
+    public static function refusedProofs(User $user): array
+    {
+        return $user->hasVerifiedEmail()
+            ? [IdentityProof::TOTP]
+            : [IdentityProof::TOTP, IdentityProof::EMAIL_CODE];
+    }
 
     /**
      * Link a Google or GitHub account to an existing account and sign in.
@@ -30,6 +46,12 @@ class LinkAccountController
     {
         ['user' => $user, 'account' => $account, 'jti' => $jti] = LinkTicket::read((string) $request->validated('ticket'));
         $proof = $request->proof();
+
+        if (isset($proof['email_code']) && in_array(IdentityProof::EMAIL_CODE, self::refusedProofs($user), true)) {
+            throw ValidationException::withMessages([
+                'proof' => [__('We could not confirm that it is you.')],
+            ]);
+        }
 
         if (! $proofs->verify($user, $proof, self::EMAIL_CODE_PURPOSE)) {
             throw ValidationException::withMessages([
@@ -56,6 +78,12 @@ class LinkAccountController
         $request->validate(['ticket' => ['required', 'string', 'max:4000']]);
 
         ['user' => $user] = LinkTicket::read((string) $request->input('ticket'));
+
+        if (in_array(IdentityProof::EMAIL_CODE, self::refusedProofs($user), true)) {
+            throw ValidationException::withMessages([
+                'ticket' => [__('Your e-mail address is not verified. Confirm with your password or a passkey.')],
+            ]);
+        }
 
         EmailCode::send($user, self::EMAIL_CODE_PURPOSE);
 

@@ -21,7 +21,8 @@ class CallbackController
      * - `two_factor_required` (202): `data.token` is a challenge for `2fa/challenge`;
      * - `link_required`: an account already uses the address; `data.ticket`
      *   links it once the person proves it is theirs (`auth/oauth/link`);
-     * - `connected`: the provider was linked to the signed-in user.
+     * - `connected`: the provider was linked to the signed-in user. A connect
+     *   callback must carry the bearer token of the user who started it.
      *
      * @throws ValidationException
      */
@@ -32,6 +33,12 @@ class CallbackController
         $state = PkceState::pull((string) $request->validated('state'));
 
         if ($state === null || $state['provider'] !== $provider || ! hash_equals($state['redirect_uri'], (string) $request->validated('redirect_uri'))) {
+            throw ValidationException::withMessages(['state' => [__('This sign-in has expired. Please start again.')]]);
+        }
+
+        // A connect finishes only for the signed-in user who started it, so a
+        // leaked state cannot link someone else's provider account.
+        if ($state['intent'] === 'connect' && $request->user('sanctum')?->getAuthIdentifier() !== $state['user_id']) {
             throw ValidationException::withMessages(['state' => [__('This sign-in has expired. Please start again.')]]);
         }
 

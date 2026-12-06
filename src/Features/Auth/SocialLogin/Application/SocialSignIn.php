@@ -95,7 +95,7 @@ class SocialSignIn
             return $this->signIn($user, $account->provider);
         }
 
-        $methods = array_values(array_diff($this->proofs->methods($user), [IdentityProof::TOTP]));
+        $methods = array_values(array_diff($this->proofs->methods($user), LinkAccountController::refusedProofs($user)));
 
         return SocialSignInResult::linkRequired($user, LinkTicket::issue($user, $account), $methods);
     }

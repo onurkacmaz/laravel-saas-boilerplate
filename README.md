@@ -295,6 +295,10 @@ Which account a Google or GitHub identity reaches:
 
 A provider without a client id and secret is disabled: `GET /api/v1/auth/providers` lists the enabled ones. Register `redirect_uri` with the provider and list it in `SOCIAL_REDIRECT_URIS`; any other value is refused.
 
+A `connect` callback must carry the bearer token of the user who started it; the callback of a sign-in carries none.
+
+The OAuth, linking and passkey sign-in endpoints are rate limited per client IP. When a frontend server calls the API on behalf of browsers, have it send `X-Forwarded-For` and list it in `TRUSTED_PROXIES`, or every person shares the server's limit.
+
 ### Passkeys
 
 Passkeys are WebAuthn credentials with user verification (biometrics or PIN), so signing in with one skips the 2FA code.

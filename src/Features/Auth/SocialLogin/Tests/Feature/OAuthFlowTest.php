@@ -190,6 +190,29 @@ it('connects a provider to the signed-in user', function (): void {
     expect(AuditLog::query()->where('event', 'auth.social.linked')->exists())->toBeTrue();
 });
 
+it('finishes a connect only for the user who started it', function (): void {
+    [$owner, $ownerToken] = userWithToken();
+    [, $otherToken] = userWithToken();
+    confirmIdentity($ownerToken);
+    $this->providers->willReturn('github', '42', 'someone@example.com');
+
+    foreach ([null, $otherToken] as $callbackToken) {
+        app('auth')->forgetGuards();
+        $state = $this->withToken($ownerToken)
+            ->postJson('/api/v1/auth/oauth/github/redirect', ['redirect_uri' => oauthTestCallback('github'), 'intent' => 'connect'])
+            ->assertOk()
+            ->json('data.state');
+
+        app('auth')->forgetGuards();
+        $this->withHeaders(['Authorization' => $callbackToken ? "Bearer {$callbackToken}" : ''])
+            ->postJson('/api/v1/auth/oauth/github/callback', ['code' => 'c', 'state' => $state, 'redirect_uri' => oauthTestCallback('github')])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('state');
+    }
+
+    expect($owner->socialIdentities()->count())->toBe(0);
+});
+
 it('refuses to connect an account another user already linked', function (): void {
     SocialIdentity::factory()->create(['provider' => 'github', 'provider_user_id' => '42']);
     [$user, $token] = userWithToken();

@@ -7,6 +7,8 @@ use Features\Audit\Infrastructure\Eloquent\Models\AuditLog;
 use Features\Auth\Shared\Infrastructure\Eloquent\Models\Passkey;
 use Features\Auth\Shared\Infrastructure\Eloquent\Models\SocialIdentity;
 use Features\Auth\Shared\Notifications\SignInMethodAddedNotification;
+use Features\Auth\Shared\Support\EmailCode;
+use Features\Auth\SocialLogin\Application\LinkAccountController;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
@@ -193,4 +195,27 @@ it('refuses an address that belongs to a deleted account', function (): void {
     $this->providers->willReturn('google', 'g-1', 'ayse@example.com');
 
     oauthCallback()->assertUnprocessable()->assertJsonValidationErrors('email');
+});
+
+it('does not take an e-mailed code while the account’s address is not verified', function (): void {
+    Notification::fake();
+    $user = existingUser(['email_verified_at' => null, 'email_first_verified_at' => now()->subYear()]);
+    $this->providers->willReturn('google', 'g-1', 'ayse@example.com');
+
+    $ticket = oauthCallback()
+        ->assertJsonPath('data.result', 'link_required')
+        ->assertJsonPath('data.methods', ['password'])
+        ->json('data.ticket');
+
+    $this->postJson('/api/v1/auth/oauth/link/email-code', ['ticket' => $ticket])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('ticket');
+
+    // Even a valid code (sent some other way) is not a proof for this address.
+    EmailCode::send($user, LinkAccountController::EMAIL_CODE_PURPOSE);
+    $this->postJson('/api/v1/auth/oauth/link', ['ticket' => $ticket, 'email_code' => sentEmailCode($user)])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('proof');
+
+    expect($user->socialIdentities()->count())->toBe(0);
 });

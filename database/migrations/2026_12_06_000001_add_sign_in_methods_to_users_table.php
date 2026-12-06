@@ -22,7 +22,11 @@ return new class extends Migration
             $table->timestamp('email_first_verified_at')->nullable()->after('email_verified_at');
         });
 
-        DB::table('users')->update(['email_first_verified_at' => DB::raw('email_verified_at')]);
+        // Existing accounts count as verified once, even those with an address
+        // change pending: a false "verified once" only asks for a proof when a
+        // provider account is linked, a false "never verified" would hand the
+        // account to whoever owns the new address.
+        DB::table('users')->update(['email_first_verified_at' => DB::raw('COALESCE(email_verified_at, created_at)')]);
     }
 
     public function down(): void
