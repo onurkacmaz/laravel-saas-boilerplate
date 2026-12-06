@@ -28,7 +28,8 @@
         "laravel/framework": "^13.43",
         "laravel/nightwatch": "^1.14",
         "laravel/sanctum": "^4.0",
-        "laravel/tinker": "^3.0.2"
+        "laravel/tinker": "^3.0.2",
+        "web-auth/webauthn-lib": "^5.3"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
