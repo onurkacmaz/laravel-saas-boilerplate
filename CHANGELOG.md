@@ -6,6 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Fixed
+- Sign-in hardening after the passkeys and social login review:
+  - WebAuthn challenges, OAuth states and e-mailed codes are taken under an atomic cache lock (`SingleUse`), so two concurrent requests can never both use one.
+  - Five wrong TOTP codes in a row stop TOTP counting as an identity proof for 15 minutes; the other proofs still work.
+  - The link ticket no longer carries the provider's e-mail and name or the account's: they stay in the cache under the ticket's id.
+  - Linking marks the account's address verified only when it still is the provider's address.
+  - A second account of a provider the user already linked is refused before asking for a proof.
+  - Taking over a never-verified account runs in one transaction under a lock on the user's row.
+  - A concurrent request that creates the same account or identity first gives a 422, not a 500.
+  - A credential id longer than 512 characters is refused with a 422.
+  - The identity of a deleted account gives a 422 instead of a server error.
+  - Rolling back the sign-in methods migration makes the password required again, giving password-less accounts a random one.
 - `POST /api/v1/auth/passkeys/assertion-options` has its own limit (`passkey-options`, 30 a minute per address) instead of `auth`. A login page asks for options on every visit to offer passkeys in autofill, so a few visits locked passkey sign-in, and visits from a shared address spent everyone's password sign-in attempts.
 
 ### Added
