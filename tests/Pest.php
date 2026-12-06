@@ -162,6 +162,9 @@ function sentEmailCode(User $user): string
  */
 function confirmIdentity(string $token, string $password = 'Password123!'): void
 {
+    // Requests in one test share the resolved guard; confirm for this token's user.
+    app('auth')->forgetGuards();
+
     test()->withToken($token)->postJson('/api/v1/auth/confirm', ['password' => $password])->assertOk();
 }
 

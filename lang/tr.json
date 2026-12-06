@@ -256,5 +256,10 @@
     "Your email address is not verified.": "E-posta adresiniz doğrulanmamış.",
     "This e-mail address belongs to a deleted account.": "Bu e-posta adresi silinmiş bir hesaba ait.",
     "This link request has expired. Please sign in again.": "Bu bağlama isteğinin süresi doldu. Lütfen tekrar giriş yapın.",
-    "We could not sign you in with this passkey. Please try again.": "Bu passkey ile giriş yapamadık. Lütfen tekrar deneyin."
+    "We could not sign you in with this passkey. Please try again.": "Bu passkey ile giriş yapamadık. Lütfen tekrar deneyin.",
+    "This passkey could not be added. Please try again.": "Bu passkey eklenemedi. Lütfen tekrar deneyin.",
+    "a passkey (:name)": "bir passkey (:name)",
+    "The passkey was added.": "Passkey eklendi.",
+    "The passkey was renamed.": "Passkey'in adı değiştirildi.",
+    "This is your last way to sign in. Add another one before removing it.": "Bu, hesabınıza girmenin son yolu. Kaldırmadan önce başka bir yöntem ekleyin."
 }
