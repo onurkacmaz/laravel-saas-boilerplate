@@ -150,3 +150,11 @@ function sentEmailCode(User $user): string
 
     return $code;
 }
+
+/**
+ * Confirm the identity of the token's user with their password (see userWithToken()).
+ */
+function confirmIdentity(string $token, string $password = 'Password123!'): void
+{
+    test()->withToken($token)->postJson('/api/v1/auth/confirm', ['password' => $password])->assertOk();
+}
