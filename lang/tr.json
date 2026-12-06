@@ -255,5 +255,6 @@
     "The account was connected.": "Hesap bağlandı.",
     "Your email address is not verified.": "E-posta adresiniz doğrulanmamış.",
     "This e-mail address belongs to a deleted account.": "Bu e-posta adresi silinmiş bir hesaba ait.",
-    "This link request has expired. Please sign in again.": "Bu bağlama isteğinin süresi doldu. Lütfen tekrar giriş yapın."
+    "This link request has expired. Please sign in again.": "Bu bağlama isteğinin süresi doldu. Lütfen tekrar giriş yapın.",
+    "We could not sign you in with this passkey. Please try again.": "Bu passkey ile giriş yapamadık. Lütfen tekrar deneyin."
 }

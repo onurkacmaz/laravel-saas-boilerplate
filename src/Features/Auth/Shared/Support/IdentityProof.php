@@ -3,6 +3,8 @@
 namespace Features\Auth\Shared\Support;
 
 use App\Models\User;
+use Features\Auth\Passkeys\Application\PasskeyAssertions;
+use Features\Auth\Passkeys\Infrastructure\InvalidPasskeyException;
 use Features\Auth\TwoFactorAuth\Infrastructure\Support\TwoFactor;
 use Illuminate\Support\Facades\Hash;
 
@@ -25,6 +27,7 @@ class IdentityProof
 
     public function __construct(
         private readonly TwoFactor $twoFactor,
+        private readonly PasskeyAssertions $passkeys,
     ) {}
 
     /**
@@ -68,12 +71,25 @@ class IdentityProof
     }
 
     /**
-     * Passkey assertions are verified once passkey support is in place.
+     * A passkey answer to a challenge from `auth/passkeys/assertion-options`,
+     * made with one of this user's passkeys.
      *
-     * @param  array<string, mixed>  $passkey
+     * @param  array<string, mixed>  $passkey  {challenge_id, credential}
      */
     protected function verifyPasskey(User $user, array $passkey): bool
     {
-        return false;
+        if (! is_string($passkey['challenge_id'] ?? null) || ! is_array($passkey['credential'] ?? null)) {
+            return false;
+        }
+
+        try {
+            $this->passkeys->verifyFor($user, $passkey['challenge_id'], $passkey['credential']);
+        } catch (InvalidPasskeyException $e) {
+            report($e);
+
+            return false;
+        }
+
+        return true;
     }
 }

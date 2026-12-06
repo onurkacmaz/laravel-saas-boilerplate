@@ -22,6 +22,7 @@ use Features\Auth\EmailVerification\Providers\EmailVerificationServiceProvider;
 use Features\Auth\GetUser\Providers\GetUserServiceProvider;
 use Features\Auth\Login\Providers\LoginServiceProvider;
 use Features\Auth\Logout\Providers\LogoutServiceProvider;
+use Features\Auth\Passkeys\Providers\PasskeysServiceProvider;
 use Features\Auth\PasswordReset\Providers\PasswordResetServiceProvider;
 use Features\Auth\Register\Providers\RegisterServiceProvider;
 use Features\Auth\SocialLogin\Providers\SocialLoginServiceProvider;
@@ -65,6 +66,7 @@ return [
     TwoFactorAuthServiceProvider::class,
     ConfirmIdentityServiceProvider::class,
     SocialLoginServiceProvider::class,
+    PasskeysServiceProvider::class,
     GetUserServiceProvider::class,
     LogoutServiceProvider::class,
     PasswordResetServiceProvider::class,

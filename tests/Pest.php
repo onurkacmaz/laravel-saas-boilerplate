@@ -4,6 +4,8 @@ use App\Models\Organization;
 use App\Models\Role;
 use App\Models\User;
 use Features\Acl\Shared\Support\SystemRoles;
+use Features\Auth\Passkeys\Infrastructure\WebAuthnServer;
+use Features\Auth\Shared\Infrastructure\Eloquent\Models\Passkey;
 use Features\Auth\Shared\Notifications\EmailCodeNotification;
 use Features\Auth\SocialLogin\Infrastructure\SocialProviders;
 use Features\Auth\TwoFactorAuth\Infrastructure\Support\TwoFactor;
@@ -12,6 +14,7 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Testing\TestResponse;
 use Laravel\Sanctum\PersonalAccessToken;
 use Tests\Support\FakeSocialProviders;
+use Tests\Support\VirtualAuthenticator;
 use Tests\TestCase;
 
 /*
@@ -195,4 +198,39 @@ function oauthCallback(string $provider = 'google', string $intent = 'login', ?s
         'state' => $state,
         'redirect_uri' => $redirectUri,
     ]);
+}
+
+/**
+ * Register a software passkey for the user, as the browser would.
+ *
+ * @return array{0: Passkey, 1: VirtualAuthenticator}
+ */
+function registerPasskey(User $user, ?VirtualAuthenticator $authenticator = null): array
+{
+    $authenticator ??= new VirtualAuthenticator;
+    $server = app(WebAuthnServer::class);
+    $challenge = random_bytes(32);
+
+    $verified = $server->verifyAttestation($authenticator->register($server->creationOptions($user, $challenge)), $challenge, $user);
+
+    $passkey = new Passkey;
+    $passkey->forceFill([...$verified, 'user_id' => $user->id, 'name' => 'Test passkey'])->save();
+
+    return [$passkey, $authenticator];
+}
+
+/**
+ * Ask for sign-in options and answer them with the authenticator.
+ *
+ * @return array{challenge_id: string, credential: array<string, mixed>}
+ */
+function passkeyAssertion(VirtualAuthenticator $authenticator, ?string $token = null, bool $userVerified = true, ?string $origin = null): array
+{
+    $request = $token ? test()->withToken($token) : test();
+    $data = $request->postJson('/api/v1/auth/passkeys/assertion-options')->assertOk()->json('data');
+
+    return [
+        'challenge_id' => $data['challenge_id'],
+        'credential' => $authenticator->assert($data['options']['challenge'], $userVerified, $origin),
+    ];
 }
