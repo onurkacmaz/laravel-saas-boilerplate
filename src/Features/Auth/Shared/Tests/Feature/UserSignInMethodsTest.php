@@ -6,6 +6,7 @@ use Features\Auth\Shared\Infrastructure\Eloquent\Models\SocialIdentity;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
@@ -22,7 +23,7 @@ it('backfills email_first_verified_at from email_verified_at', function (): void
     $stored = DB::table('users')->where('id', $user->id)->value('email_first_verified_at');
 
     expect($stored)->not->toBeNull()
-        ->and(\Illuminate\Support\Carbon::parse($stored)->equalTo($verifiedAt))->toBeTrue();
+        ->and(Carbon::parse($stored)->equalTo($verifiedAt))->toBeTrue();
 });
 
 it('sets email_first_verified_at on the first verification only', function (): void {

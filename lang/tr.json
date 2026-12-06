@@ -232,5 +232,13 @@
     "projects": "proje",
     "storage": "depolama",
     "users": "kullanıcı",
-    "webhooks": "webhook"
+    "webhooks": "webhook",
+    "Your confirmation code": "Onay kodunuz",
+    "Use this code to confirm it is you:": "Siz olduğunuzu onaylamak için bu kodu kullanın:",
+    "The code is valid for :minutes minutes and can be used once.": "Kod :minutes dakika geçerlidir ve bir kez kullanılabilir.",
+    "If you did not ask for this code, someone may be using your account: change your password and sign out of your other devices.": "Bu kodu siz istemediyseniz hesabınızı başka biri kullanıyor olabilir: şifrenizi değiştirin ve diğer cihazlarınızdan çıkış yapın.",
+    "We sent a code to your e-mail address.": "E-posta adresinize bir kod gönderdik.",
+    "We could not confirm that it is you.": "Siz olduğunuzu doğrulayamadık.",
+    "Identity confirmed.": "Kimliğiniz onaylandı.",
+    "Confirm your identity to continue.": "Devam etmek için kimliğinizi onaylayın."
 }

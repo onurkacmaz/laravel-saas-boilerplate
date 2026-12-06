@@ -17,6 +17,7 @@ use Features\Acl\UpdatePermission\Providers\UpdatePermissionServiceProvider;
 use Features\Acl\UpdateRole\Providers\UpdateRoleServiceProvider;
 use Features\Audit\AuditServiceProvider;
 use Features\Auth\ChangePassword\Providers\ChangePasswordServiceProvider;
+use Features\Auth\ConfirmIdentity\Providers\ConfirmIdentityServiceProvider;
 use Features\Auth\EmailVerification\Providers\EmailVerificationServiceProvider;
 use Features\Auth\GetUser\Providers\GetUserServiceProvider;
 use Features\Auth\Login\Providers\LoginServiceProvider;
@@ -61,6 +62,7 @@ return [
     LoginServiceProvider::class,
     RegisterServiceProvider::class,
     TwoFactorAuthServiceProvider::class,
+    ConfirmIdentityServiceProvider::class,
     GetUserServiceProvider::class,
     LogoutServiceProvider::class,
     PasswordResetServiceProvider::class,

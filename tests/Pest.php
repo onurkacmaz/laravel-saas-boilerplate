@@ -4,6 +4,11 @@ use App\Models\Organization;
 use App\Models\Role;
 use App\Models\User;
 use Features\Acl\Shared\Support\SystemRoles;
+use Features\Auth\Shared\Notifications\EmailCodeNotification;
+use Features\Auth\TwoFactorAuth\Infrastructure\Support\TwoFactor;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
+use Laravel\Sanctum\PersonalAccessToken;
 use Tests\TestCase;
 
 /*
@@ -91,4 +96,57 @@ function actingWithToken(?string $token)
     $test->flushHeaders();
 
     return $token === null ? $test : $test->withToken($token);
+}
+
+/**
+ * A user (password "Password123!" unless overridden) and a real Sanctum token,
+ * so per-token state such as identity confirmation can be tested.
+ *
+ * @return array{0: User, 1: string, 2: PersonalAccessToken}
+ */
+function userWithToken(array $attributes = []): array
+{
+    $user = User::factory()->create(['password' => Hash::make('Password123!'), ...$attributes]);
+    $token = $user->createToken('test');
+
+    return [$user, $token->plainTextToken, $token->accessToken];
+}
+
+function testTotpSecret(): string
+{
+    return 'JBSWY3DPEHPK3PXP';
+}
+
+function enableTotp(User $user): void
+{
+    $user->forceFill([
+        'two_factor_enabled' => true,
+        'two_factor_verified' => true,
+        'two_factor_secret' => testTotpSecret(),
+    ])->save();
+}
+
+function currentTotp(): string
+{
+    return app(TwoFactor::class)->generateOtp(testTotpSecret());
+}
+
+/**
+ * The code of the last confirmation e-mail sent to the user (Notification::fake() required).
+ */
+function sentEmailCode(User $user): string
+{
+    $code = null;
+
+    Notification::assertSentTo(
+        $user,
+        EmailCodeNotification::class,
+        function ($notification) use (&$code) {
+            $code = $notification->code;
+
+            return true;
+        }
+    );
+
+    return $code;
 }
